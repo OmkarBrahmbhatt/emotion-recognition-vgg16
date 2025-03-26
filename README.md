@@ -70,6 +70,7 @@ Key Code Snippets
 
 
 
+
 Acknowledgments
 FER-2013 Dataset: The FER-2013 dataset was used for training the emotion detection model.
 Haar Cascades: OpenCV's Haar Cascade classifier was used for face detection.
