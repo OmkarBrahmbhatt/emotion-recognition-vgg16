@@ -22,15 +22,6 @@ pip install tensorflow keras opencv-python numpy
 Dataset
 The model was trained on the FER-2013 dataset, which contains over 35,000 labeled grayscale images of human faces, each of size 48x48 pixels. These images are categorized into 7 emotion classes:
 
-Angry
-Disgust
-Fear
-Happy
-Neutral
-Sad
-Surprise
-You can find the dataset here: FER-2013 Dataset.
-
 Model
 The model is built using a VGG-16 architecture, which is known for its efficiency in extracting features from images. The model is trained to predict one of the 7 emotions based on the facial features. After training the model on the FER-2013 dataset, the accuracy was evaluated to be around:
 
@@ -51,6 +42,8 @@ bash
 Copy
 python real_time.py
 Replace real_time.py with the name of your Python script, if necessary.
+
+Flask Implementation is done. 
 
 The webcam will open, and faces will be detected and analyzed for emotions in real-time. The predicted emotion will be displayed above the detected face.
 
