@@ -16,7 +16,7 @@ The emotion classification is performed by a deep learning model trained using t
 Requirements
 Before running the project, make sure to install the necessary Python libraries. You can install them via pip:
 
-bash
+
 Copy
 pip install tensorflow keras opencv-python numpy
 Dataset
