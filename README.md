@@ -27,7 +27,7 @@ The model is built using a VGG-16 architecture, which is known for its efficienc
 
 Training Accuracy: 94%
 Testing Accuracy: 90%
-The trained model is saved as a .keras file and is loaded into the application to make real-time predictions.
+The trained model is saved as model.h5 and is loaded into the application to make real-time predictions.
 
 How to Run
 Clone the repository or download the code to your local machine.
@@ -35,7 +35,7 @@ Clone the repository or download the code to your local machine.
 Ensure that you have the following files:
 
 haarcascade_frontalface_default.xml: This file is the Haar Cascade classifier used for detecting faces.
-model.keras: The trained emotion detection model file.
+model.h5: The trained emotion detection model file.
 Run the following command to start the webcam and emotion detection system:
 
 bash
