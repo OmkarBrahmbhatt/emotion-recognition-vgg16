@@ -1,4 +1,6 @@
 Emotion Detection System Using VGG-16
+This project was built by me during my internship.
+
 This project is a real-time emotion detection system that utilizes a pre-trained VGG-16 model on the FER-2013 dataset for classifying emotions from facial expressions. The system captures video from your webcam, detects faces, and predicts the emotion displayed on the face in real-time.
 
 
