@@ -1,0 +1,17 @@
+# Trained models (large; share via a release or download link)
+*.h5
+*.keras
+
+# Dataset
+dataset/
+
+# Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Secrets and OS files
+.env
+.DS_Store

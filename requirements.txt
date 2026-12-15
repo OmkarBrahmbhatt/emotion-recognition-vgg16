@@ -1,0 +1,8 @@
+tensorflow>=2.15
+flask>=3.0
+opencv-python>=4.8
+numpy
+scikit-learn
+matplotlib
+seaborn
+pandas

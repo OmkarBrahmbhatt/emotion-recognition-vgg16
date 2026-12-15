@@ -1,74 +1,106 @@
-Emotion Detection System Using VGG-16
+# Real-Time Facial Emotion Recognition (VGG-16 + FER-2013)
+
+A web app that reads your webcam, finds faces, and labels each one with one of seven emotions: **Angry, Disgust, Fear, Happy, Neutral, Sad, Surprise**.
+
 This project was built by me during my internship.
 
-This project is a real-time emotion detection system that utilizes a pre-trained VGG-16 model on the FER-2013 dataset for classifying emotions from facial expressions. The system captures video from your webcam, detects faces, and predicts the emotion displayed on the face in real-time.
+## How it works
 
+```
+webcam frame → grayscale → Haar cascade face detection → crop each face
+            → resize to 48×48 → VGG-16 classifier → label + confidence drawn on the video
+```
 
-This system uses a webcam to detect human faces and classify emotions such as:
+- **Model:** VGG-16 pre-trained on ImageNet, with its first 11 layers frozen and a new head (batch norm, Gaussian noise, global average pooling, Dense 256 → 128 → 7) fine-tuned on FER-2013.
+- **Training:** data augmentation (rotation, shifts, zoom, horizontal flips), class weights to offset class imbalance, early stopping, and learning-rate reduction on plateau.
+- **App:** Flask streams the annotated video to the browser as MJPEG. All faces in a frame are classified in one batch.
 
-Angry
-Disgust
-Fear
-Happy
-Neutral
-Sad
-Surprise
-The emotion classification is performed by a deep learning model trained using the FER-2013 dataset, which contains grayscale images of size 48x48. The system integrates Haar Cascades for face detection and utilizes the trained model to predict emotions based on the detected faces.
+## Dataset
 
-Requirements
-Before running the project, make sure to install the necessary Python libraries. You can install them via pip:
+[FER-2013](https://www.kaggle.com/datasets/msambare/fer2013): 35,888 grayscale 48×48 face images.
 
+| | Angry | Disgust | Fear | Happy | Neutral | Sad | Surprise | Total |
+|---|---|---|---|---|---|---|---|---|
+| Train | 3,995 | 436 | 4,097 | 7,215 | 4,965 | 4,830 | 3,171 | 28,709 |
+| Test | 959 | 111 | 1,024 | 1,774 | 1,233 | 1,247 | 831 | 7,179 |
 
-Copy
-pip install tensorflow keras opencv-python numpy
-Dataset
-The model was trained on the FER-2013 dataset, which contains over 35,000 labeled grayscale images of human faces, each of size 48x48 pixels. These images are categorized into 7 emotion classes:
+"Disgust" has 16× fewer training images than "Happy", which is why training uses class weights.
 
-Model
-The model is built using a VGG-16 architecture, which is known for its efficiency in extracting features from images. The model is trained to predict one of the 7 emotions based on the facial features. After training the model on the FER-2013 dataset, the accuracy was evaluated to be around:
+## Results
 
-Training Accuracy: 94%
-Testing Accuracy: 90%
-The trained model is saved as model.h5 and is loaded into the application to make real-time predictions.
+The first version of this project reported **94% training and 90% test accuracy**. Those numbers were wrong (see below).
 
-How to Run
-Clone the repository or download the code to your local machine.
+What the original run's logs do support, on the 7,179-image test set:
 
-Ensure that you have the following files:
+| Metric (test set) | Value |
+|---|---|
+| Precision (per output, 0.5 threshold) | 0.682 |
+| Recall (per output, 0.5 threshold) | 0.615 |
+| AUC | 0.909 |
+| **True 7-class accuracy** | **at least 61.5%**, exact value to be re-measured |
 
-haarcascade_frontalface_default.xml: This file is the Haar Cascade classifier used for detecting faces.
-model.h5: The trained emotion detection model file.
-Run the following command to start the webcam and emotion detection system:
+The accuracy lower bound follows from the recall: whenever the model gives the true emotion more than 50% probability, that emotion is necessarily its top prediction. For context, published results on FER-2013 are typically around 65–73%.
 
-bash
-Copy
-python real_time.py
-Replace real_time.py with the name of your Python script, if necessary.
+To get the exact accuracy, per-class scores, and a confusion matrix for a trained model:
 
-Flask Implementation is done. 
+```bash
+python evaluate.py --model model.h5 --test-dir dataset/test
+```
 
-The webcam will open, and faces will be detected and analyzed for emotions in real-time. The predicted emotion will be displayed above the detected face.
+## What I got wrong the first time, and fixed
 
-To exit the program, press q while the OpenCV window is focused.
+I revisited this project a year after building it. The main problems I found:
 
-Code Explanation
-Libraries
-cv2 (OpenCV): Used for face detection and image manipulation.
-keras: Used to load the pre-trained emotion detection model and perform predictions.
-numpy: Used for data manipulation and matrix operations.
-Main Process
-Face Detection: Using Haar Cascade classifier (haarcascade_frontalface_default.xml), the system detects faces in the live video feed from the webcam.
-Preprocessing: Once a face is detected, the region of interest (ROI) is cropped, resized to 48x48, and normalized.
-Emotion Prediction: The preprocessed face image is fed into the pre-trained VGG-16 model to predict the emotion.
-Display Results: The predicted emotion is displayed on the frame above the face detected.
-Key Code Snippets
+1. **Wrong accuracy metric.** Training used `BinaryAccuracy`, which scores each of the 7 outputs as a separate yes/no question. A model that always predicts "none of them" already scores 6/7 ≈ 86% on that metric, so the reported 90% was close to meaningless. Training now uses `CategoricalAccuracy`, which measures how often the top prediction is the right emotion.
+2. **Fake confusion matrix.** The notebook plotted a hard-coded 3×3 example matrix ("Class A/B/C") rather than the model's results. It now plots the real 7×7 matrix and prints a per-class report.
+3. **Predictions misaligned with labels.** The test set was loaded with `shuffle=True`, so the predictions didn't line up with the true labels. It now uses `shuffle=False`.
+4. **Test set used for validation.** The test set controlled early stopping and the learning-rate schedule, so it wasn't truly unseen. A validation split is now taken from the training data instead.
+5. **Last epoch saved, not the best one.** The checkpoint now uses `save_best_only=True`, and early stopping restores the best weights.
+6. **App issues.** It reloaded the face detector on every frame, called `model.predict` once per face (slow), defaulted to a secondary camera, and ran in debug mode. All fixed.
+7. **Repo hygiene.** I removed duplicate and broken notebooks and hard-coded Windows paths, and added `requirements.txt` and `.gitignore`.
 
+## Run it
 
+**1. Install**
 
+```bash
+git clone https://github.com/OmkarBrahmbhatt/emotion-recognition-vgg16.git
+cd emotion-recognition-vgg16
+pip install -r requirements.txt
+```
 
-Acknowledgments
-FER-2013 Dataset: The FER-2013 dataset was used for training the emotion detection model.
-Haar Cascades: OpenCV's Haar Cascade classifier was used for face detection.
-VGG-16 Architecture: The model leverages the VGG-16 architecture for feature extraction and classification.
-License
-This project is open-source and available under the MIT License. See the LICENSE file for more details.
+**2. Get a trained model**
+
+The trained weights (`model.h5`) aren't in the repo: the VGG-16 weights alone are about 60 MB. To train your own, download FER-2013 into `dataset/train/<emotion>/` and `dataset/test/<emotion>/`, then run `training.ipynb`. It saves the best model to `model.h5`.
+
+**3. Start the app**
+
+```bash
+python app.py
+```
+
+Open http://127.0.0.1:5001 and allow camera access.
+
+| Environment variable | Default | Purpose |
+|---|---|---|
+| `MODEL_PATH` | `model.h5` | trained model file |
+| `CAMERA_INDEX` | `0` | webcam to use (try `1` for an external camera) |
+| `PORT` | `5001` | web server port |
+| `FER_DATA_DIR` | `dataset` | dataset location used by `training.ipynb` |
+
+## Project structure
+
+```
+app.py              Flask app: webcam → face detection → emotion → video stream
+evaluate.py         Test-set accuracy, per-class report, confusion matrix
+training.ipynb      Data exploration, VGG-16 fine-tuning, evaluation
+templates/          Web page that shows the video stream
+requirements.txt
+```
+
+## Limitations and next steps
+
+- FER-2013 images are small, low-resolution, and have noisy labels; human accuracy on it is estimated at only about 65%.
+- The Haar cascade only finds roughly frontal faces and struggles with poor lighting.
+- Emotion recognition models can perform unevenly across ages, skin tones, and cultures. This model hasn't been audited for that.
+- Next: re-train with the corrected pipeline and publish exact results, host the trained weights as a release, replace the Haar cascade with a modern face detector, and add a short demo GIF.
