@@ -69,9 +69,15 @@ cd emotion-recognition-vgg16
 pip install -r requirements.txt
 ```
 
-**2. Get a trained model**
+**2. Get the trained model**
 
-The trained weights (`model.h5`) aren't in the repo: the VGG-16 weights alone are about 60 MB. To train your own, download FER-2013 into `dataset/train/<emotion>/` and `dataset/test/<emotion>/`, then run `training.ipynb`. It saves the best model to `model.h5`.
+Download `model.h5` (165 MB) from the [v1.0 release](https://github.com/OmkarBrahmbhatt/emotion-recognition-vgg16/releases/tag/v1.0) into the project folder:
+
+```bash
+curl -L -o model.h5 https://github.com/OmkarBrahmbhatt/emotion-recognition-vgg16/releases/download/v1.0/model.h5
+```
+
+To train your own instead, download FER-2013 into `dataset/train/<emotion>/` and `dataset/test/<emotion>/`, then run `training.ipynb`. It saves the best model to `model.h5`.
 
 **3. Start the app**
 
@@ -103,4 +109,8 @@ requirements.txt
 - FER-2013 images are small, low-resolution, and have noisy labels; human accuracy on it is estimated at only about 65%.
 - The Haar cascade only finds roughly frontal faces and struggles with poor lighting.
 - Emotion recognition models can perform unevenly across ages, skin tones, and cultures. This model hasn't been audited for that.
-- Next: re-train with the corrected pipeline and publish exact results, host the trained weights as a release, replace the Haar cascade with a modern face detector, and add a short demo GIF.
+- Next: re-train with the corrected pipeline and publish exact results, replace the Haar cascade with a modern face detector, and add a short demo GIF.
+
+## License
+
+[MIT](LICENSE)
