@@ -28,20 +28,39 @@ webcam frame → grayscale → Haar cascade face detection → crop each face
 
 ## Results
 
-The first version of this project reported **94% training and 90% test accuracy**. Those numbers were wrong (see below).
+Evaluated with `evaluate.py` on the full FER-2013 test set (7,178 images) using the [v1.0 model](https://github.com/OmkarBrahmbhatt/emotion-recognition-vgg16/releases/tag/v1.0):
 
-What the original run's logs do support, on the 7,179-image test set:
-
-| Metric (test set) | Value |
+| | Value |
 |---|---|
-| Precision (per output, 0.5 threshold) | 0.682 |
-| Recall (per output, 0.5 threshold) | 0.615 |
-| AUC | 0.909 |
-| **True 7-class accuracy** | **at least 61.5%**, exact value to be re-measured |
+| **Accuracy (7 classes)** | **64.6%** |
+| Macro F1 | 0.639 |
+| Weighted F1 | 0.644 |
 
-The accuracy lower bound follows from the recall: whenever the model gives the true emotion more than 50% probability, that emotion is necessarily its top prediction. For context, published results on FER-2013 are typically around 65–73%.
+| Emotion | Precision | Recall | F1 | Test images |
+|---|---|---|---|---|
+| Angry | 0.567 | 0.572 | 0.569 | 958 |
+| Disgust | 0.701 | 0.676 | 0.688 | 111 |
+| Fear | 0.526 | 0.465 | 0.494 | 1,024 |
+| Happy | 0.859 | 0.811 | 0.834 | 1,774 |
+| Neutral | 0.565 | 0.655 | 0.607 | 1,233 |
+| Sad | 0.521 | 0.481 | 0.500 | 1,247 |
+| Surprise | 0.731 | 0.829 | 0.777 | 831 |
 
-To get the exact accuracy, per-class scores, and a confusion matrix for a trained model:
+![Confusion matrix on the FER-2013 test set](results/confusion_matrix.png)
+
+**What the confusion matrix shows**
+
+- **Happy (81%) and Surprise (83%)** are recognized most reliably; both have distinctive mouth shapes.
+- **Fear (46%) and Sad (48%)** are the hardest. Sad is mistaken for Neutral 20% of the time, and Fear for Sad 18% of the time.
+- **Disgust** scores well (68%) despite having only 436 training images, which suggests the class weights worked. Its main error is being labelled Angry (20%).
+
+For context, human accuracy on FER-2013 is estimated at about 65%, and strong published models reach roughly 70–73%.
+
+**Caveat:** the v1.0 model was trained before the fixes below, when the test set was also used for early stopping. That can make 64.6% slightly optimistic. Re-training with the corrected `training.ipynb` would give a fully clean number.
+
+The first version of this project reported **94% training and 90% test accuracy**. Those numbers came from the wrong metric (see below).
+
+To reproduce:
 
 ```bash
 python evaluate.py --model model.h5 --test-dir dataset/test
@@ -99,6 +118,7 @@ Open http://127.0.0.1:5001 and allow camera access.
 ```
 app.py              Flask app: webcam → face detection → emotion → video stream
 evaluate.py         Test-set accuracy, per-class report, confusion matrix
+results/            Metrics and confusion matrix for the v1.0 model
 training.ipynb      Data exploration, VGG-16 fine-tuning, evaluation
 templates/          Web page that shows the video stream
 requirements.txt
@@ -109,7 +129,7 @@ requirements.txt
 - FER-2013 images are small, low-resolution, and have noisy labels; human accuracy on it is estimated at only about 65%.
 - The Haar cascade only finds roughly frontal faces and struggles with poor lighting.
 - Emotion recognition models can perform unevenly across ages, skin tones, and cultures. This model hasn't been audited for that.
-- Next: re-train with the corrected pipeline and publish exact results, replace the Haar cascade with a modern face detector, and add a short demo GIF.
+- Next: re-train with the corrected pipeline for a fully clean test score, replace the Haar cascade with a modern face detector, and add a short demo GIF.
 
 ## License
 
